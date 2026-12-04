@@ -536,4 +536,18 @@ def run_demo(db_path: str | Path) -> int:
         print("  ./desk graph --format mermaid")
         print("  ./desk verify")
         print("  ./desk replays")
+
+        print("\n== 教室定时锁定验收（任选路径之联调板提前验证 board） ==")
+        from classroom import run_classroom_demo
+        cr = run_classroom_demo(d, "board")
+        for key, value in cr["records"].items():
+            print(f"  {key}: {value}")
+        if cr["problems"]:
+            print("教室验收台账一致性失败：")
+            for p in cr["problems"]:
+                print(" -", p)
+            return 1
+        print("  classroom ledger consistency: OK")
+        print("  复查: ./classroom report | ./classroom courses C-DEMO-1204")
+        print("        ./desk classroom locks --course C-LISTEN-1204")
     return 0

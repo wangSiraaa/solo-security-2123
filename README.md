@@ -164,6 +164,54 @@ paper-loss:         ord-dana-remedy  10 -> 5 at 2026-11-27T07:45
 
 纸册报失分支中对原 `ord-dana` 的 `10 -> 5` 请求没有修订；该订单状态为 `paused`。
 
+## 教室定时锁定验收（换设备后哪次锁屏才算演示合格）
+
+在恢复柜台之上新增了一层**教室定时锁定验收控制台**（`classroom.py`，同样纯标准库 + 同一个 `data/desk.db`）。
+配置岗只能从**真实提交的设置修订 + 归属接管单 + 开单时冻结的证据状态**签发指明设备与生效区间的
+配置凭单；控制台把凭单载入实装计时器的模拟件，按分钟跑表，**只有真的出现 `screen_locked` 并发出
+哈希合规回执**，验收才算合格。账号数字变了不等于教室锁屏；旧机同值草稿不能当来源；
+接管暂停后的新时段不能凭旧单开课；无法履约的计时器只留欠验记录。
+
+任务允许二选一，主库 `data/desk.db` 正式执行的是 **board 联调板提前验证路径**：
+
+- 联调板第 5、6 格（唯一连续空档，听力课 `C-LISTEN-1204` 已买下）跑与目标室同参数的两格联调：
+  10:00 武装、**10:05 真实锁屏** `lk-demo-board-first` → 联调回执 → `acc-demo-board-verified`；
+  凭据指纹不变，目标室演示保住第 7 格。
+- 目标室 `room-demo-301` 实机第 7 格（11:00）才归还：演示课 `C-DEMO-1204` 第 7–8 格开课，
+  凭 Alice 真实修订 #1（`ord-alice-1`，30→5，指纹 `9028a11d…`，板/室两份凭单同指纹）载入，
+  **11:05 首次锁屏 `lk-demo-room-first` → 回执 `rcp-demo-room-compliance` → `acc-demo-qualified=accepted`**。
+  **这一次锁屏才是演示合格判定。**
+- 听力课依原合同 `contract-listen-0506` 从第 5–6 格改期到第 11–12 格：13:00 实际开场，
+  13:07 首次锁屏 `lk-listen-first`（Carol 修订 30→7），回执 `rcp-listen-1112`。
+- Bob 的 `ord-bob-1` 已于 2026-11-26T21:10 暂停；为 12-04 第 9–10 格新时段凭旧单申请的凭单
+  `vch-bob-oldorder-denied` 被拒 `ORDER_PAUSED_NEW_INTERVAL`，不载入、不开课。
+- 新增无人争板教室 `room-west-202` + 新虚构账号 `acct-lin-zhou` + 新课号 `C-WEST-1204`：
+  真修订 30→8 载入后 08:38 锁屏并验收（`acc-west-accepted`）；来源改成旧机同值 pending 草稿
+  `chg-lin-same-draft`（提议也是 8）→ `DRAFT_NOT_COMMITTED_REVISION`，不给凭单
+  （`acc-west-draft-blocked`）；换回真修订但把现场计时器换成无法履约的 `tm-legacy-l30`
+  → 两格内无锁屏，留 `acc-west-owed=pending_verification` 欠验、无回执。
+
+备选的 **real 实机验证路径**完整跑在分叉库 `data/classroom/real-machine-path.db`：
+听力第 5 格 10:00 真开课/10:07 首锁；目标室第 7 格实机验证 11:05 首锁（`acc-demo-real-verified`）；
+合格后演示改第 9 格，12:05 正式锁屏（`acc-demo-formal-qualified`）。
+
+完整结论、凭单血缘图和两张课号记录表见 [`docs/classroom-acceptance.md`](docs/classroom-acceptance.md)，
+原始查询输出在 `data/classroom/`。
+
+```bash
+./classroom verify                 # 柜台 + 教室台账一致性（回执哈希/闭环）
+./classroom report                 # 完整复查报告
+./classroom courses C-DEMO-1204    # 两个课号的实际开场与首次锁屏
+./classroom courses C-LISTEN-1204
+./classroom vouchers --course C-WEST-1204
+./classroom locks    --course C-WEST-1204
+./classroom owed                   # 欠验/阻断记录
+./desk classroom courses C-DEMO-1204   # 同一控制台的 desk 透传入口
+./classroom run --choice board     # 只重建 cr_* 台账（可重复；./desk demo 已自动跑 board）
+./classroom --db data/classroom/real-machine-path.db run --choice real
+python3 -m unittest discover -s tests -v   # 含 tests/test_classroom.py 6 个新测试
+```
+
 ## 手工命令流
 
 可以在临时库中手工提交一笔申请：
@@ -219,7 +267,13 @@ DB=/tmp/recovery-counter.db
 
 ## 代码地图
 
-- `recovery_desk.py`：SQLite schema、血缘/独立性判断、申请/接管单/设置状态机、CLI。
-- `scenarios.py`：五个虚构账号、Dana 双未来快照重放。
+- `recovery_desk.py`：SQLite schema、血缘/独立性判断、申请/接管单/设置状态机、CLI（含 `classroom` 子命令透传）。
+- `scenarios.py`：五个虚构账号、Dana 双未来快照重放；`run_demo` 末尾自动跑教室 board 验收台账。
+- `classroom.py`：教室/课号/格表/计时器型号目录、配置凭据指纹、配置凭单签发与拒绝、
+  模拟计时器分钟级跑表、锁屏事件、合规回执哈希、验收/欠验、查询与 CLI。
 - `tests/test_desk.py`：独立性、同步副本、第三证明销毁、未签收/旧草稿、双分支重放和重启持久化测试。
+- `tests/test_classroom.py`：board/real 两条路径、暂停旧单拦截、同值草稿拒发、
+  场地保护、坏计时器欠验、凭据指纹连续性、重启持久化与 CLI 透传测试。
 - `docs/source-graph.mmd`：生成的 Mermaid 来源图。
+- `docs/classroom-acceptance.md`：教室定时锁定验收的完整结论与记录。
+- `data/classroom/real-machine-path.db`：备选 real 路径分叉库；`data/classroom/*.txt`：报告与两课号记录快照。

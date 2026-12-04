@@ -1,0 +1,53 @@
+# 教室定时锁定验收控制台 — 复查报告
+最近演练路径: board
+
+课号 C-DEMO-1204  换设备后定时锁定合格演示课
+  归属账号: acct-alice  主教室: room-demo-301  当前排课格: [7,8]  状态: scheduled
+  调度变更 [2026-12-04T09:10:00] path_decision: - -> -  选择第一项：先用与目标室同参数的联调板在第5、6格提前验证定时器；凭据不更改则从开课第一格启用，保住第7格目标室演示
+  凭单 vch-demo-board-0506: issued src=revision:seq#1 device=dev-alice-new lock=5min 区间=2026-12-04T10:00:00~2026-12-04T11:00:00 格=[5,6] fp=9028a11dfcb1
+  凭单 vch-demo-room-0708: issued src=revision:seq#1 device=dev-alice-new lock=5min 区间=2026-12-04T11:00:00~2026-12-04T12:00:00 格=[7,8] fp=9028a11dfcb1
+  实际开场 session ses-demo-board-check (integration) room=room-board-link opened_at=2026-12-04T10:00:00 slots=[5,6] status=finished
+    计时器武装: 2026-12-04T10:00:00 lock_minutes=5
+    ★ 首次/实际锁屏: lk-demo-board-first at=2026-12-04T10:05:00 ({"elapsed_minutes":5,"observed_by":"console-lock-observer","timer_model_id":"tm-console-a1","trigger":"simulated-timer-countdown-reached"})
+    合规回执: rcp-demo-board-integration kind=integration_pass hash=a87b5383a42763b9 at=2026-12-04T10:05:00
+    验收: acc-demo-board-verified status=verified verdict=BOARD_SAME_PARAMS_TIMER_TRIGGER_VERIFIED_1005 first_lock=2026-12-04T10:05:00
+  实际开场 session ses-demo-room-class (class) room=room-demo-301 opened_at=2026-12-04T11:00:00 slots=[7,8] status=finished
+    计时器武装: 2026-12-04T11:00:00 lock_minutes=5
+    ★ 首次/实际锁屏: lk-demo-room-first at=2026-12-04T11:05:00 ({"elapsed_minutes":5,"observed_by":"console-lock-observer","timer_model_id":"tm-console-a1","trigger":"simulated-timer-countdown-reached"})
+    合规回执: rcp-demo-room-compliance kind=compliance_receipt hash=e84dcdb4e29ba584 at=2026-12-04T11:05:00
+    验收: acc-demo-qualified status=accepted verdict=DEMO_QUALIFIED_TARGET_ROOM_SLOT7_FIRST_LOCK_1105 first_lock=2026-12-04T11:05:00
+
+课号 C-LISTEN-1204  大学英语听力课（已购联调板第 5、6 格）
+  归属账号: acct-carol  主教室: room-board-link  当前排课格: [11,12]  状态: rescheduled
+  调度变更 [2026-12-04T09:15:00] reschedule: [5,6] -> [11,12]  联调板第5、6格是唯一连续空档且两种联调均需两格；听力课已买下这两格，按原合同 contract-listen-0506 改期至第11、12格
+  凭单 vch-listen-resched-1112: issued src=revision:seq#3 device=dev-carol-new lock=7min 区间=2026-12-04T13:00:00~2026-12-04T14:00:00 格=[11,12] fp=754a19025d27
+  实际开场 session ses-listen-resched (class) room=room-board-link opened_at=2026-12-04T13:00:00 slots=[11,12] status=finished
+    计时器武装: 2026-12-04T13:00:00 lock_minutes=7
+    ★ 首次/实际锁屏: lk-listen-first at=2026-12-04T13:07:00 ({"elapsed_minutes":7,"observed_by":"console-lock-observer","timer_model_id":"tm-console-a1","trigger":"simulated-timer-countdown-reached"})
+    合规回执: rcp-listen-1112 kind=compliance_receipt hash=b90aa86db17c266d at=2026-12-04T13:07:00
+    验收: acc-listen-accepted status=accepted verdict=LISTENING_RESCHEDULED_SLOT11_OPEN_LOCK_1307 first_lock=2026-12-04T13:07:00
+
+课号 C-WEST-1204  西 202 新教室定时锁定验收课
+  归属账号: acct-lin-zhou  主教室: room-west-202  当前排课格: [2,3]  状态: scheduled
+  凭单 vch-west-ok-0203: issued src=revision:seq#5 device=dev-lin-new lock=8min 区间=2026-12-04T08:30:00~2026-12-04T09:30:00 格=[2,3] fp=ad4f2157a649
+  凭单 vch-west-draft-denied: denied src=draft:chg-lin-same-draft device=dev-lin-old lock=8min 区间=2026-12-04T09:30:00~2026-12-04T10:30:00 格=[4,5] deny=DRAFT_NOT_COMMITTED_REVISION
+  凭单 vch-west-badtimer-1314: issued src=revision:seq#5 device=dev-lin-new lock=8min 区间=2026-12-04T14:00:00~2026-12-04T15:00:00 格=[13,14] fp=ad4f2157a649
+  实际开场 session ses-west-ok (class) room=room-west-202 opened_at=2026-12-04T08:30:00 slots=[2,3] status=finished
+    计时器武装: 2026-12-04T08:30:00 lock_minutes=8
+    ★ 首次/实际锁屏: lk-west-ok-first at=2026-12-04T08:38:00 ({"elapsed_minutes":8,"observed_by":"console-lock-observer","timer_model_id":"tm-console-a1","trigger":"simulated-timer-countdown-reached"})
+    合规回执: rcp-west-ok kind=compliance_receipt hash=51075b6e2b8b5a89 at=2026-12-04T08:38:00
+    验收: acc-west-accepted status=accepted verdict=WEST_ROOM_REAL_REVISION_LOADED_LOCKED_ACCEPTED first_lock=2026-12-04T08:38:00
+  实际开场 session ses-west-badtimer (recheck) room=room-west-202 opened_at=2026-12-04T14:00:00 slots=[13,14] status=finished
+    计时器武装: 2026-12-04T14:00:00 lock_minutes=8
+    ✗ 计时器无法履约事件: ses-west-badtimer-cannot at=2026-12-04T14:00:00 {"reason":"型号无定时触发能力或不支持该分钟档","supported_minutes":[30],"timer_model_id":"tm-legacy-l30","window":["2026-12-04T14:00:00","2026-12-04T15:00:00"]}
+    验收: acc-west-owed status=pending_verification verdict=TIMER_MODEL_CANNOT_FULFILL_PENDING_VERIFICATION owed=现场计时器 tm-legacy-l30（旧型 L30 固定30分钟计时器）无法履约 auto_lock_minutes=8 的定时锁定；两格窗口 2026-12-04T14:00:00~2026-12-04T15:00:00 内没有实际锁屏事件，不发合规回执，留欠验记录待更换可履约型号后复验
+
+欠验记录（pending_verification）:
+  - acc-west-owed C-WEST-1204 @ room-west-202 at=2026-12-04T15:00:00 TIMER_MODEL_CANNOT_FULFILL_PENDING_VERIFICATION
+    现场计时器 tm-legacy-l30（旧型 L30 固定30分钟计时器）无法履约 auto_lock_minutes=8 的定时锁定；两格窗口 2026-12-04T14:00:00~2026-12-04T15:00:00 内没有实际锁屏事件，不发合规回执，留欠验记录待更换可履约型号后复验
+无凭单阻断记录（blocked_no_voucher）:
+  - acc-west-draft-blocked C-WEST-1204 voucher=vch-west-draft-denied DRAFT_SOURCE_WITHHELD_NO_CONSOLE_VOUCHER
+
+一致性检查: OK
+
+结论: board-path: 合格演示锁屏 = 2026-12-04T11:05:00（第7格开课 11:00 + Alice 真实修订 auto_lock_minutes=5），发生在目标室 room-demo-301 实机计时器，事件 lk-demo-room-first，回执 rcp-demo-room-compliance，验收 acc-demo-qualified=accepted。联调板 10:05 的锁屏只是同参数定时器触发验证（lk-demo-board-first），不是教室演示本身的合格锁屏。

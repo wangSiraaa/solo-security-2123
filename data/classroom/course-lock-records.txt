@@ -1,0 +1,58 @@
+# 两个课号下的实际开场与首次锁屏记录
+
+## 主库 data/desk.db — 选定路径 board（联调板提前验证）
+
+课号 C-DEMO-1204  换设备后定时锁定合格演示课
+  归属账号: acct-alice  主教室: room-demo-301  当前排课格: [7,8]  状态: scheduled
+  调度变更 [2026-12-04T09:10:00] path_decision: - -> -  选择第一项：先用与目标室同参数的联调板在第5、6格提前验证定时器；凭据不更改则从开课第一格启用，保住第7格目标室演示
+  凭单 vch-demo-board-0506: issued src=revision:seq#1 device=dev-alice-new lock=5min 区间=2026-12-04T10:00:00~2026-12-04T11:00:00 格=[5,6] fp=9028a11dfcb1
+  凭单 vch-demo-room-0708: issued src=revision:seq#1 device=dev-alice-new lock=5min 区间=2026-12-04T11:00:00~2026-12-04T12:00:00 格=[7,8] fp=9028a11dfcb1
+  实际开场 session ses-demo-board-check (integration) room=room-board-link opened_at=2026-12-04T10:00:00 slots=[5,6] status=finished
+    计时器武装: 2026-12-04T10:00:00 lock_minutes=5
+    ★ 首次/实际锁屏: lk-demo-board-first at=2026-12-04T10:05:00 ({"elapsed_minutes":5,"observed_by":"console-lock-observer","timer_model_id":"tm-console-a1","trigger":"simulated-timer-countdown-reached"})
+    合规回执: rcp-demo-board-integration kind=integration_pass hash=a87b5383a42763b9 at=2026-12-04T10:05:00
+    验收: acc-demo-board-verified status=verified verdict=BOARD_SAME_PARAMS_TIMER_TRIGGER_VERIFIED_1005 first_lock=2026-12-04T10:05:00
+  实际开场 session ses-demo-room-class (class) room=room-demo-301 opened_at=2026-12-04T11:00:00 slots=[7,8] status=finished
+    计时器武装: 2026-12-04T11:00:00 lock_minutes=5
+    ★ 首次/实际锁屏: lk-demo-room-first at=2026-12-04T11:05:00 ({"elapsed_minutes":5,"observed_by":"console-lock-observer","timer_model_id":"tm-console-a1","trigger":"simulated-timer-countdown-reached"})
+    合规回执: rcp-demo-room-compliance kind=compliance_receipt hash=e84dcdb4e29ba584 at=2026-12-04T11:05:00
+    验收: acc-demo-qualified status=accepted verdict=DEMO_QUALIFIED_TARGET_ROOM_SLOT7_FIRST_LOCK_1105 first_lock=2026-12-04T11:05:00
+
+课号 C-LISTEN-1204  大学英语听力课（已购联调板第 5、6 格）
+  归属账号: acct-carol  主教室: room-board-link  当前排课格: [11,12]  状态: rescheduled
+  调度变更 [2026-12-04T09:15:00] reschedule: [5,6] -> [11,12]  联调板第5、6格是唯一连续空档且两种联调均需两格；听力课已买下这两格，按原合同 contract-listen-0506 改期至第11、12格
+  凭单 vch-listen-resched-1112: issued src=revision:seq#3 device=dev-carol-new lock=7min 区间=2026-12-04T13:00:00~2026-12-04T14:00:00 格=[11,12] fp=754a19025d27
+  实际开场 session ses-listen-resched (class) room=room-board-link opened_at=2026-12-04T13:00:00 slots=[11,12] status=finished
+    计时器武装: 2026-12-04T13:00:00 lock_minutes=7
+    ★ 首次/实际锁屏: lk-listen-first at=2026-12-04T13:07:00 ({"elapsed_minutes":7,"observed_by":"console-lock-observer","timer_model_id":"tm-console-a1","trigger":"simulated-timer-countdown-reached"})
+    合规回执: rcp-listen-1112 kind=compliance_receipt hash=b90aa86db17c266d at=2026-12-04T13:07:00
+    验收: acc-listen-accepted status=accepted verdict=LISTENING_RESCHEDULED_SLOT11_OPEN_LOCK_1307 first_lock=2026-12-04T13:07:00
+
+## 分支库 data/classroom/real-machine-path.db — 备选路径 real（目标室实机验证）
+
+课号 C-DEMO-1204  换设备后定时锁定合格演示课
+  归属账号: acct-alice  主教室: room-demo-301  当前排课格: [9,10]  状态: rescheduled
+  调度变更 [2026-12-04T09:10:00] path_decision: - -> -  选择第二项：在目标室从开课（第7格）开始用实机验证，联调板留给别人；实机两格验证合格后才允许正式演示
+  调度变更 [2026-12-04T09:15:00] reschedule: [7,8] -> [9,10]  目标室实机第7格才归还；第7-8格用于从开课开始的两格实机验证；合格后正式演示改到第9格起（第9-10格）
+  凭单 vch-demo-real-0708: issued src=revision:seq#1 device=dev-alice-new lock=5min 区间=2026-12-04T11:00:00~2026-12-04T12:00:00 格=[7,8] fp=9028a11dfcb1
+  凭单 vch-demo-formal-0910: issued src=revision:seq#1 device=dev-alice-new lock=5min 区间=2026-12-04T12:00:00~2026-12-04T13:00:00 格=[9,10] fp=9028a11dfcb1
+  实际开场 session ses-demo-real-verify (verification_real) room=room-demo-301 opened_at=2026-12-04T11:00:00 slots=[7,8] status=finished
+    计时器武装: 2026-12-04T11:00:00 lock_minutes=5
+    ★ 首次/实际锁屏: lk-demo-real-first at=2026-12-04T11:05:00 ({"elapsed_minutes":5,"observed_by":"console-lock-observer","timer_model_id":"tm-console-a1","trigger":"simulated-timer-countdown-reached"})
+    合规回执: rcp-demo-real-verify kind=real_machine_verification hash=e090b527121ddd8e at=2026-12-04T11:05:00
+    验收: acc-demo-real-verified status=verified verdict=REAL_MACHINE_VERIFIED_SLOT7_FIRST_LOCK_1105 first_lock=2026-12-04T11:05:00
+  实际开场 session ses-demo-formal (formal) room=room-demo-301 opened_at=2026-12-04T12:00:00 slots=[9,10] status=finished
+    计时器武装: 2026-12-04T12:00:00 lock_minutes=5
+    ★ 首次/实际锁屏: lk-demo-formal-first at=2026-12-04T12:05:00 ({"elapsed_minutes":5,"observed_by":"console-lock-observer","timer_model_id":"tm-console-a1","trigger":"simulated-timer-countdown-reached"})
+    合规回执: rcp-demo-formal kind=compliance_receipt hash=1c31c3ee55d76fd5 at=2026-12-04T12:05:00
+    验收: acc-demo-formal-qualified status=accepted verdict=DEMO_FORMAL_MOVED_SLOT9_FIRST_LOCK_1205 first_lock=2026-12-04T12:05:00
+
+课号 C-LISTEN-1204  大学英语听力课（已购联调板第 5、6 格）
+  归属账号: acct-carol  主教室: room-board-link  当前排课格: [5,6]  状态: scheduled
+  调度变更 [2026-12-04T09:12:00] path_decision: [5,6] -> [5,6]  实机验证不占用联调板；听力课按原合同在第5、6格真开课
+  凭单 vch-listen-0506: issued src=revision:seq#3 device=dev-carol-new lock=7min 区间=2026-12-04T10:00:00~2026-12-04T11:00:00 格=[5,6] fp=754a19025d27
+  实际开场 session ses-listen-0506 (class) room=room-board-link opened_at=2026-12-04T10:00:00 slots=[5,6] status=finished
+    计时器武装: 2026-12-04T10:00:00 lock_minutes=7
+    ★ 首次/实际锁屏: lk-listen-first at=2026-12-04T10:07:00 ({"elapsed_minutes":7,"observed_by":"console-lock-observer","timer_model_id":"tm-console-a1","trigger":"simulated-timer-countdown-reached"})
+    合规回执: rcp-listen-0506 kind=compliance_receipt hash=7004f4e07607767d at=2026-12-04T10:07:00
+    验收: acc-listen-accepted status=accepted verdict=LISTENING_REALLY_OPENED_SLOT5_LOCK_1007 first_lock=2026-12-04T10:07:00

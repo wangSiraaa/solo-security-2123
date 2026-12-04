@@ -1699,6 +1699,13 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
+    if argv is None:
+        argv = sys.argv[1:]
+    # The classroom acceptance console is a sibling CLI layered on the same
+    # database; hand the full tail (including its own --db) to classroom.
+    if argv and argv[0] == "classroom":
+        import classroom
+        return classroom.main(argv[1:])
     parser = build_parser()
     args = parser.parse_args(argv)
     try:
